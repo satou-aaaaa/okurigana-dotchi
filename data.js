@@ -69,7 +69,7 @@
     };
   }
   // id・難しさ・答え・読み・決まり・品詞・まちがいの書き方（先頭がまぎらわしいもの）・許容の書き方・ヒント1・ヒント2・説明・文
-  const K = (id, lv, ans, yomi, grp, col, ng, ok, look, key, why, sit) => ({ id, lv, ans, yomi, grp, col, ng, ok, name: `${ans}（${yomi}）`, look, key, why, src: [grp === "t7" && id === "h_fubuki" ? "fu" : grp], make: lvl(ans, ng, sit.map((s) => `「${yomi}」：${s}`)) });
+  const K = (id, lv, ans, yomi, grp, col, ng, ok, look, key, why, sit, since) => ({ id, lv, since, ans, yomi, grp, col, ng, ok, name: `${ans}（${yomi}）`, look, key, why, src: [grp === "t7" && id === "h_fubuki" ? "fu" : grp], make: lvl(ans, ng, sit.map((s) => `「${yomi}」：${s}`)) });
 
   const KINDS = [
     // ---- やさしい ----
@@ -139,9 +139,13 @@
       "行き帰り は、通則6の本則で、行く・帰る それぞれの送り方で書きます。", ["学校の＿＿に通る道。", "＿＿の電車。", "駅までの＿＿。", "＿＿に寄る店。"]),
     K("h_kitaru", 2, "来る", "きたる", "t5", "fuku", ["来たる", "来", "来きたる"], [], "連体詞です。", "最後の音節「る」だけを送ります。",
       "来る（きたる）は連体詞なので、通則5の本則で最後の音節「る」を送ります（去る も同じ）。", ["＿＿十日に集まる。", "＿＿日曜日に開く。", "＿＿五日に会う。", "＿＿春に備える。"]),
+    // 2026-12-28 から出す（since）。「必ず」を含む選び肢が正解ばかりだった（36件で100%）ので、まちがいにも「必ず」「必ずし」を含む書き方を入れる。出典：通則5 例外(3)「必ずしも〔必ず〕」（2026-12-26 に読んだ）
+    K("h_kanarazushimo", 2, "必ずしも", "かならずしも", "t5", "fuku", ["必ず", "必ずし", "必らずしも", "必しも"], [], "副詞の例外です。", "もとの「必ず」に合わせて「ずしも」を送ります。",
+      "必ずしも は、通則5の例外(3)で、含まれている語「必ず」の送り方に合わせて「ずしも」を送ります。", ["＿＿良いとは限らない。", "高いものが＿＿よいわけではない。", "＿＿多いとは限らない。", "＿＿安全だとは言えない。"], "2026-12-28"),
   ];
   const BY = Object.fromEntries(KINDS.map((k) => [k.id, k]));
-  const kindsOf = (lv) => KINDS.filter((k) => k.lv === lv).map((k) => k.id);
+  // since のある種類は、その日から出す（前の日の今日の5問・上級を変えない）。日付なし（練習・とことん・ことば帳）は全部
+  const kindsOf = (lv, date) => KINDS.filter((k) => k.lv === lv && (!k.since || !date || date >= k.since)).map((k) => k.id);
   const GRP_OF = Object.fromEntries(KINDS.map((k) => [k.id, k.grp]));
 
   // part:seedOf:begin（shared-workflows の template/parts/data/seedOf.js の写し。ここでは直さない。node scripts/sync-template.mjs で写す）
@@ -166,8 +170,8 @@
   const FRESH_FROM = "2026-12-25", DAY = 864e5, KEEP = [0, 0, 0], KEEP_H = 2; // KEEP[lv]＝今日の問題で避ける前の日数・KEEP_H＝上級で避ける前の日数
   const dnum = (d) => Math.floor(Date.parse(d + "T00:00:00Z") / DAY), dstr = (n) => new Date(n * DAY).toISOString().slice(0, 10);
   function oldKinds(date) {
-    const R = rng(seedOf("day:" + date)), e = pickN(R, kindsOf(0), 2), n = pickN(R, kindsOf(1), 2), h = pickN(R, kindsOf(2), 1);
-    const R2 = rng(seedOf("hard:" + date)), hh = pickN(R2, kindsOf(2).filter((x) => x !== h[0]), 3);
+    const R = rng(seedOf("day:" + date)), e = pickN(R, kindsOf(0, date), 2), n = pickN(R, kindsOf(1, date), 2), h = pickN(R, kindsOf(2, date), 1);
+    const R2 = rng(seedOf("hard:" + date)), hh = pickN(R2, kindsOf(2, date).filter((x) => x !== h[0]), 3);
     return { e, n, h, hh };
   }
   // 避けたうえで足りなければ、避ける種類からも選ぶ（種類が少ないとき）
@@ -183,9 +187,9 @@
       const ds = dstr(x); if (PLAN.has(ds)) continue;
       const back = (hard, k) => { const s = new Set(); for (let i = 1; i <= k; i++) { const p = PLAN.get(dstr(x - i)) || oldKinds(dstr(x - i)); (hard ? p.hh : [...p.e, ...p.n, ...p.h]).forEach((id) => s.add(id)); } return s; };
       const R = rng(seedOf("day:" + ds));
-      const e = pickFresh(R, kindsOf(0), 2, back(false, KEEP[0])), n = pickFresh(R, kindsOf(1), 2, back(false, KEEP[1])), h = pickFresh(R, kindsOf(2), 1, back(false, KEEP[2]));
+      const e = pickFresh(R, kindsOf(0, ds), 2, back(false, KEEP[0])), n = pickFresh(R, kindsOf(1, ds), 2, back(false, KEEP[1])), h = pickFresh(R, kindsOf(2, ds), 1, back(false, KEEP[2]));
       const avoidH = back(true, KEEP_H); avoidH.add(h[0]);
-      PLAN.set(ds, { e, n, h, hh: pickFresh(rng(seedOf("hard:" + ds)), kindsOf(2), 3, avoidH) });
+      PLAN.set(ds, { e, n, h, hh: pickFresh(rng(seedOf("hard:" + ds)), kindsOf(2, ds), 3, avoidH) });
     }
     return PLAN.get(date);
   }

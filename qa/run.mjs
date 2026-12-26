@@ -1,4 +1,4 @@
-// 送りがなどっちの検査。問題の作り方（32種類×3000問：選び肢・答えは1つ・答えと2段目が表どおり・許容をまちがいにしない・まぎらわしい書き方の入れ方・出典がある）・
+// 送りがなどっちの検査。問題の作り方（33種類×3000問：選び肢・答えは1つ・答えと2段目が表どおり・許容をまちがいにしない・まぎらわしい書き方の入れ方・出典がある）・
 // 今日の5問と上級の組み方（3年分）・とことんの並び（何百回作って1回の中で重ならない）・通しで遊ぶ・まちがい・ヒント・続きから・
 // 上級・練習・とことん・ことば帳・実績・カレンダー・あとから・文字の大きさ・言い方（公式の情報の代わりにしない）・スマホ幅・PWA・引き継ぎ・見やすさを確かめる。
 // 使い方: node qa/run.mjs   失敗があれば終了コード 1。結果は qa-report/report.md。
@@ -26,7 +26,7 @@ const PIN = "e_ugoki:2:2.1"; // 第1回の1問目（変わったら過去の日�
 const TB = {
   e_sukunai: ["少ない", "t1"], e_ookii: ["大きい", "t1"], e_ushiro: ["後ろ", "t3"], e_hitotsu: ["一つ", "t3"], e_kanarazu: ["必ず", "t5"], e_sudeni: ["既に", "t5"], e_ugoki: ["動き", "t4"], e_tagai: ["互い", "t3"], e_mattaku: ["全く", "t5"], e_kangaeru: ["考える", "t1"],
   n_ichijirushii: ["著しい", "t1"], n_shizuka: ["静かだ", "t1"], n_akiraka: ["明らかだ", "t1"], n_ajiwau: ["味わう", "t1"], n_ugokasu: ["動かす", "t2"], n_isamashii: ["勇ましい", "t2"], n_hanashi: ["話", "t4"], n_ookisa: ["大きさ", "t4"], n_oyobi: ["及び", "t5"], n_shiawase: ["幸せ", "t3"],
-  h_omomuki: ["趣", "t4"], h_koori: ["氷", "t4"], h_tatoeba: ["例えば", "t5"], h_shitagatte: ["従って", "t5"], h_osoraku: ["恐らく", "t5"], h_akarui: ["明るい", "t1"], h_kitte: ["切手", "t7"], h_baai: ["場合", "t7"], h_fubuki: ["吹雪", "t7"], h_moushikomu: ["申し込む", "t6"], h_ikikaeri: ["行き帰り", "t6"], h_kitaru: ["来る", "t5"],
+  h_omomuki: ["趣", "t4"], h_koori: ["氷", "t4"], h_tatoeba: ["例えば", "t5"], h_shitagatte: ["従って", "t5"], h_osoraku: ["恐らく", "t5"], h_akarui: ["明るい", "t1"], h_kitte: ["切手", "t7"], h_baai: ["場合", "t7"], h_fubuki: ["吹雪", "t7"], h_moushikomu: ["申し込む", "t6"], h_ikikaeri: ["行き帰り", "t6"], h_kitaru: ["来る", "t5"], h_kanarazushimo: ["必ずしも", "t5"],
 };
 // 告示が許容として（ ）で示す書き方（まちがいの選び肢にしてはいけない）。通則1・2・4・6・付表
 const ALLOW = ["表わす", "著わす", "現われる", "行なう", "断わる", "賜わる", "浮ぶ", "生れる", "押える", "起る", "終る", "変る", "曇", "届", "願", "晴", "当り", "代り", "向い", "狩", "答", "問", "祭", "群", "憩", "書抜く", "申込む", "打ち合せる", "打合せる", "田植", "入江", "売上げ", "売上", "取扱い", "取扱", "差支える", "立退く"];
@@ -60,7 +60,7 @@ const OKSRC = /^https:\/\/www\.bunka\.go\.jp\/kokugo_nihongo\/sisaku\/joho\/joho
   check(`問題：${G.KINDS.length}種類×${N}問で、選び肢（やさしい3・ほか4）・答えは1つ・答えと2段目が表どおり・許容の書き方をまちがいにしない・まぎらわしい書き方の入れ方・出典がある`, Object.keys(bad).length === 0, JSON.stringify(bad));
   const total = Object.values(seen).reduce((a, s) => a + s.size, 0), few = G.KINDS.filter((k) => seen[k.id].size < 4).map((k) => `${k.id}:${seen[k.id].size}`);
   check("問題の数：全部で250通り以上・どの種類も4通り以上（好きなだけ遊んでも同じ問題が続かない。game-dev.md F6）", total >= 250 && few.length === 0, `${total}通り ${few.join(",")}`);
-  check("問題：種類は32（やさしい10・ふつう10・むずかしい12）", G.KINDS.length === 32 && [0, 1, 2].map((l) => G.kindsOf(l).length).join() === "10,10,12");
+  check("問題：種類は33（やさしい10・ふつう10・むずかしい13）", G.KINDS.length === 33 && [0, 1, 2].map((l) => G.kindsOf(l).length).join() === "10,10,13");
   check("答えの表と data.js の種類が同じ・答えが重ならない", Object.keys(TB).sort().join() === G.KINDS.map((k) => k.id).sort().join() && new Set(G.KINDS.map((k) => k.ans)).size === G.KINDS.length);
   const longWhy = [], longLook = [], longOpt = [];
   for (const k of G.KINDS) { if ([...k.why].length > 100) longWhy.push(k.id); if ([...k.look].length > 45 || [...k.key].length > 60) longLook.push(k.id); for (let s = 0; s < 200; s++) { const P = G.make(`${k.id}|len${s}`); for (const o of [...P.opts, P.q]) if ([...o].length > 60) longOpt.push(`${k.id}:${o}`); } }
@@ -83,7 +83,7 @@ const OKSRC = /^https:\/\/www\.bunka\.go\.jp\/kokugo_nihongo\/sisaku\/joho\/joho
     if (i < 60) [...dk, ...hk].forEach((k) => cover.add(k));
   }
   check("今日の5問（やさしい2・ふつう2・むずかしい1、種類は重ねない）と上級（むずかしい3・今日のむずかしいと別）を3年分作れる", bad.length === 0, bad.slice(0, 5).join(","));
-  check("2か月のうちに32種類が全部出る・前の日と同じ組の日が少ない", cover.size === 32 && sameAsPrev < 20, `${cover.size}種類・前の日と同じ ${sameAsPrev}日`);
+  check("2か月のうちに33種類が全部出る・前の日と同じ組の日が少ない", cover.size === 33 && sameAsPrev < 20, `${cover.size}種類・前の日と同じ ${sameAsPrev}日`);
   // 過去の日の問題が変わらない（data.js を直したときの見張り。値は 2026-11-18 の分）
   const P0 = G.make(G.dailyTags("2026-11-18")[0]);
   check("第1回（2026-11-18）の1問目が作ったときのまま（並べ替え・削除で過去の日の問題を変えない）", `${P0.kind}:${P0.v}` === PIN, `${P0.kind}:${P0.v}`);
@@ -102,6 +102,16 @@ const OKSRC = /^https:\/\/www\.bunka\.go\.jp\/kokugo_nihongo\/sisaku\/joho\/joho
     for (let j = 1; j <= KEEP_H; j++) if (hk.some((k) => kh(p(j)).includes(k))) bad.push(`${d} 上級が ${j}日前と重なる`);
   }
   check("2026-12-25 から3年分：上級は前の2日の上級の種類を避ける（今日の5問の組み方は変えない）", bad.length === 0, bad.slice(0, 4).join(","));
+}
+
+{
+  // 2026-12-28 から「必ずしも」を出す（since）。「必ず」を含む選び肢が正解ばかり（36件で100%）だったので、まちがいにも「必ず」「必ずし」を入れた。過去の日は変えない
+  const kd = (d) => [...G.dailyTags(d), ...G.hardTags(d)].map((t) => t.split("|")[0]), days = (a, n) => Array.from({ length: n }, (_, i) => new Date(Date.parse(a) + i * 864e5).toISOString().slice(0, 10));
+  check("「必ずしも」は 2026-12-28 より前の今日の5問・上級に出ない（過去の日を変えない）・それ以後の3年分には出る", days("2026-11-18", 40).every((d) => !kd(d).includes("h_kanarazushimo")) && days("2026-12-28", 365 * 3).some((d) => kd(d).includes("h_kanarazushimo")) && G.kindsOf(2).includes("h_kanarazushimo") && !G.kindsOf(2, "2026-12-27").includes("h_kanarazushimo"));
+  let hit = 0, yes = 0, n = 0;
+  for (const k of G.KINDS) for (let s = 0; s < 30; s++) { const P = G.make(`${k.id}|fun${s}`); for (const o of P.opts) if (o.includes("必ず")) { hit++; if (o === P.ans) yes++; } n++; }
+  const P1 = Array.from({ length: 200 }, (_, s) => G.make(`h_kanarazushimo|c${s}`));
+  check(`「必ず」を含む選び肢が正解ばかりにならない（${yes}/${hit}＝${Math.round((yes / hit) * 100)}%。でたらめ25〜33%＋30ポイント以内。2026-12-26 前は36件で100%）`, hit >= 40 && yes / hit <= 0.58 && P1.every((P) => P.opts.includes("必ず") && P.opts.filter((o) => o.includes("必ず")).length >= 2 && P.opts.filter((o) => o.includes("必ず")).length <= 3 && !P.opts.some((o) => o !== P.ans && o === "必ずしも")), `${yes}/${hit}`);
 }
 
 // ---- 2. ファイルの中身 ----
@@ -542,7 +552,7 @@ try {
   await q.close(); }
 { const q = await newPage(); await closeHow(q);
   await q.evaluate(() => { localStorage.setItem("okr-v1", JSON.stringify({ v: 1, tut: true, days: {}, hdays: {}, adays: {}, dex: { constructor: 1, toString: 2, e_sukunai: 1 }, runs: {}, kofi: {}, ach: {}, ebest: 0 })); }); await q.reload(); await q.waitForTimeout(150);
-  check("記録に constructor などの鍵が入っても、ことば帳と実績の種類に数えない（CodeRabbit funka-level#1）", (await q.textContent("#go-dex")).includes("1/32") && await q.evaluate(() => __nm.tally(__nm.load()).kinds) === 1, await q.textContent("#go-dex"));
+  check("記録に constructor などの鍵が入っても、ことば帳と実績の種類に数えない（CodeRabbit funka-level#1）", (await q.textContent("#go-dex")).includes("1/33") && await q.evaluate(() => __nm.tally(__nm.load()).kinds) === 1, await q.textContent("#go-dex"));
   await q.close(); }
 { const bad = G.KINDS.filter((k) => { for (let i = 0; i < 200; i++) if (!G.GROUPS[G.make(`${k.id}|g${i}`).grp]) return true; return false; }).map((k) => k.id), used = new Set(G.KINDS.map((k) => k.grp));
   check("2段目の答え：どの種類の問題も7つのどれかで、7つとも使う", bad.length === 0 && used.size === 7, bad.join(",")); }
